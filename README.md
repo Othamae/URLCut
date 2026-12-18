@@ -1,50 +1,40 @@
 # URLCut
 
-URLCut is a Next.js application that interacts with the URLCut backend-API, allowing users to shorten long URLs and generate QR codes.
+URLCut is a full-stack Next.js application (deployed on Vercel with Neon PostgreSQL) for shortening long URLs and generating QR codes.
 
-## Description
-This application provides a user interface for shortening long URLs into more manageable ones, or creating QR codes to share long URLs.
+## Features
 
-### Prerequisites
-To run this project, make sure you have the following installed:
+- Shorten long URLs (up to 8,192 characters) stored in **Neon PostgreSQL** (`TEXT` column + `SHA-256` hash index).
+- Fast `301` redirects at `/<key>` with a clean `404` page for unknown links.
+- Instant PNG QR code generation directly on the server (auto-shortens URLs longer than 300 characters so QR codes stay crisp and scannable).
+- Optional JSON/PNG REST endpoints: `POST /api/shorten` and `POST /api/qr`.
 
-- Node.js
-- npm (Node Package Manager)
+## Local Setup
 
-  
-### Installation
+1. Install dependencies:
 
-1. Clone the repository: 
-```
-git clone https://github.com/Othamae/URLCut.git
-```
-2. Navigate to the project directory:
-```
-cd URLCut
-``` 
-3. Install the dependencies: npm install
-```
+```bash
 npm install
-``` 
-
-
-### Environment Variables
-To connect with UrlCut-API you must create in root directory a ``.env`` file with the next lines:
-
-``` 
-API='https://urlcut.one'
-API_QR='https://urlcut.one/qr'
-URL='urlcut.one'
-``` 
-### Running the Application
-To run the application in development mode, use the following command:
 ```
+
+2. Create a `.env` file based on `.env.example`:
+
+```env
+DATABASE_URL="postgresql://..."
+URL="localhost:3000"
+```
+
+3. Run the development server:
+
+```bash
 npm run dev
 ```
 
-The application will be available at http://localhost:3000.
+The `url_corto` table is created automatically on first request (or you can run `sql/schema.sql` manually in the Neon SQL Editor).
 
+## Deploying on Vercel + Neon (\$0/month)
 
-#### API info
-- [API repo](https://github.com/Othamae/URLCut-API)
-- [API doc](https://urlcut.one/swagger-ui/index.html)
+1. Open your project in **Vercel → Storage → Create Database → Neon (Serverless Postgres)** and connect it to the project (this injects `DATABASE_URL` automatically).
+2. In **Vercel → Settings → Environment Variables**, set `URL=urlcut.one` (you can remove the old `API` and `API_QR` variables).
+3. In **Vercel → Settings → Domains**, add `urlcut.one` as the primary domain (and optionally redirect `www.urlcut.one` → `urlcut.one`).
+4. Push to GitHub to trigger the deployment.

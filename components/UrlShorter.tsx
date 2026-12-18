@@ -6,11 +6,14 @@ import { ToastAction } from './ui/toast'
 const UrlShorter = ({ shortURL }: { shortURL?: string }) => {
     const toastAction = <ToastAction altText="Dismiss">Dismiss</ToastAction>
     const { handleCopy, copy } = useCopy({ toastAction, text: shortURL, type: 'text' })
+    const href = shortURL
+        ? `${shortURL.startsWith('localhost') || shortURL.startsWith('127.0.0.1') ? 'http' : 'https'}://${shortURL}`
+        : ''
     return (
         shortURL && (
             <div className="flex h-10 w-full px-1 rounded-md border border-input bg-background md:px-3 py-2 md:text-xl ring-offset-background items-center ">
                 <Link
-                    href={`https://${shortURL}`}
+                    href={href}
                     target="_blank"
                     className="flex h-10 w-full px-1  md:px-3 py-2 md:text-xl ring-offset-background items-center hover:text-blue-600"
                 >
